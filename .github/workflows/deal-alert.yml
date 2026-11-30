@@ -1,0 +1,53 @@
+name: Flight deal alert
+
+on:
+  schedule:
+    # Every 2nd day at 05:00 UTC (06:00 Budapest in winter, 07:00 in summer)
+    - cron: "0 5 */2 * *"
+  workflow_dispatch: # manual "Run workflow" button
+
+permissions:
+  contents: write # commit docs/ and state/
+  issues: write # open the notification issue
+
+concurrency:
+  group: deal-alert
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Find deals
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+        run: python deal_alert.py --issue-dir out
+
+      - name: Open issue for new deals
+        if: hashFiles('out/issue_body.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "$(cat out/issue_title.txt)" --body-file out/issue_body.md
+
+      - name: Commit updated site and state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs state
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Update deals $(date -u +%Y-%m-%d)"
+            git push
+          fi

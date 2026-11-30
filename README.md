@@ -8,7 +8,13 @@ Két szintű „deal”:
 
 A szabályok a [`flightdeals/config.py`](flightdeals/config.py)-ban állíthatók.
 
-> **Állapot:** a keresés, a szűrés és a weboldal kész. Ütemezés (GitHub Actions) és értesítés (GitHub Issue) még nincs.
+Kétnaponta reggel egy GitHub Actions workflow lefut. Frissíti a weboldalt, és ha van új deal, **GitHub Issue-t nyit** róla, amiről a GitHub e-mailt küld. Egy utazásról csak egyszer szól, kivéve ha az ára legalább 10%-kal tovább csökken. Az állapot a `state/seen_deals.json`-ban van.
+
+## GitHub Actions beállítása (egyszer)
+
+1. **Token secret:** *Settings → Secrets and variables → Actions → New repository secret*. Név: `TRAVELPAYOUTS_TOKEN`, érték: a tokened.
+2. **Első futtatás kézzel:** *Actions → Flight deal alert → Run workflow*. Utána magától fut kétnaponta 05:00 UTC-kor ([`.github/workflows/deal-alert.yml`](.github/workflows/deal-alert.yml)).
+3. **E-mail értesítés:** a saját repódnál alapból „Watching” vagy. Ha mégsem jön levél, nézd meg a repó tetején a *Watch* gombot és a GitHub *Settings → Notifications* oldalát.
 
 ## Weboldal (GitHub Pages)
 
@@ -50,7 +56,9 @@ Az árak **gyorsítótárazottak** (az Aviasales felhasználóinak elmúlt napok
 python deal_alert.py --dry-run
 ```
 
-Lekéri a következő ~120 nap jegyeit (havonta 1 API-hívás), és kiírja a hétvégi és a szuper dealeket. A `--dry-run` semmit nem ír. Nélküle a `docs/` mappát is újragenerálja.
+Lekéri a következő ~120 nap jegyeit (havonta 1 API-hívás), és kiírja a hétvégi és a szuper dealeket. A `--dry-run` semmit nem ír. Nélküle a `docs/` mappát és a `state/seen_deals.json`-t is frissíti. Az `--issue-dir out` kapcsolóval az issue szövegét is megírja (ezt a workflow használja).
+
+> Helyben inkább a `--dry-run`-t használd. Ha helyben futtatod nélküle és pusholod az állapotot, a workflow már nem fog szólni azokról a jegyekről.
 
 Az oldal helyi megtekintése (a `deals.json` betöltése miatt kell hozzá egy kis szerver):
 

@@ -37,6 +37,7 @@ Cél: Máté és a barátnője olcsón kiugorhasson valahova 3 napra.
 - Futtatás: **GitHub Actions** ütemezett workflow (cron, kétnaponta reggel), mint Máté SnowReports projektjében.
 - Állapot (már bejelentett ajánlatok): `state/seen_deals.json`, amit a workflow visszacommitol a repóba.
 - Értesítés (első verzió): a workflow **GitHub Issue-t nyit** a találatokkal → a GitHub e-mailben értesíti Mátét. Így nem kell SMTP-jelszó.
+  - Megvalósítás: `deal_alert.py --issue-dir out` megírja az `out/issue_title.txt` + `out/issue_body.md` fájlt (csak ha van új deal), a workflow `gh issue create`-tel nyitja meg. Az `out/` gitignore-olt.
   - Később opció: Telegram bot vagy e-mail.
 
 ## BIZTONSÁG – kötelező

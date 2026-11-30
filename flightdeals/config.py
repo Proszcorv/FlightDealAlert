@@ -13,4 +13,7 @@ WEEKEND_RETURN_WEEKDAY = 6  # Sunday
 SUPER_MAX_PRICE = 20_000
 SUPER_MAX_WORKDAYS = 2
 
+# Re-announce an already announced trip only if its price fell to <= 90% of the announced one
+NOTIFY_DROP_RATIO = 0.9
+
 AVIASALES_BASE = "https://www.aviasales.com"
