@@ -16,11 +16,12 @@ Cél: Máté és a barátnője olcsón kiugorhasson valahova 3 napra.
 - Egy találatról csak egyszer szóljon (ugyanaz a cél + dátumpár ne jöjjön újra, kivéve ha az ár érdemben, pl. 10%-kal tovább csökkent).
 - Később ötlet: relatív küszöb („a szokásos ár fele”), ha már van árelőzmény.
 
-### Böngészhető lista
-- Minden futás **teljesen újragenerál** egy `deals.md` fájlt a repóban (nem hozzáfűz), benne minden talált jegy célállomásonként rendezve: ár, dátumok, munkanapok száma, link.
-- Mutassa: utolsó frissítés ideje, az egyes árak keresési dátuma (milyen régi az adat), és az előző futáshoz képesti árváltozás (↓/↑/új).
-- Elmúlt indulási dátumú sorok ne szerepeljenek.
-- Később opció: GitHub Pages rendezhető táblázattal (privát repónál fizetős).
+### Böngészhető lista – GitHub Pages
+- A repó **publikus**, a lista egy **GitHub Pages** oldal (ingyenes). Minden publikus: oldal, kód, issue-k – ezért ezekbe soha ne kerüljön titok vagy személyes adat, csak jegyadat.
+- Minden futás **teljesen újragenerálja** a `docs/` mappát (nem hozzáfűz): `docs/index.html` (egyetlen statikus oldal, beágyazott CSS/JS, külső függőség nélkül) + `docs/deals.json` (az adat). A Pages a `main` ág `/docs` mappájából szolgál ki.
+- Az oldal: rendezhető/szűrhető táblázat (célállomás, ár, indulás/visszaút napja, munkanapok száma, hétvégi/szuper jelölés, link), mobilon is használható.
+- Mutassa: utolsó frissítés ideje, az egyes árak keresési dátuma (milyen régi az adat), és az előző futáshoz képesti árváltozás (↓/↑/új) – az előző `deals.json` alapján, extra API-hívás nélkül.
+- Elmúlt indulási dátumú sorok ne szerepeljenek. Jól látható figyelmeztetés: gyorsítótárazott ár, a linken ellenőrizd.
 
 ## Adatforrás
 - **Travelpayouts / Aviasales Data API** (ingyenes, regisztráció után token).
