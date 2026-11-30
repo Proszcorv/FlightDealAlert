@@ -6,11 +6,21 @@ Cél: Máté és a barátnője olcsón kiugorhasson valahova 3 napra.
 
 ## Szabályok a keresésre
 - Indulás: **BUD** (csak Budapest).
-- Út: indulás **csütörtökön vagy pénteken**, visszaút **vasárnap** (2–3 éjszaka).
 - Időablak: mától számított kb. **120 nap**.
-- Árküszöb: **40 000 Ft / fő, oda-vissza** alatt számít „olcsónak”.
 - Célállomás: **bárhová** (nincs fix lista). Később lehet tiltólista/kedvenclista.
+- Lekérdezés: havonta 1 hívás (`departure_at=YYYY-MM`, `limit=1000`), a szűrés helyben történik → ~5 hívás / futás.
+
+### Értesítés – két szint
+1. **Hétvégi deal:** indulás **csütörtökön vagy pénteken**, visszaút **vasárnap**, ár **40 000 Ft / fő, oda-vissza** alatt.
+2. **Szuper deal (bármelyik napokon):** ár **20 000 Ft / fő, oda-vissza** alatt, ÉS az út **legfeljebb 2 munkanapot** érint (hétfő–péntek napok száma az indulás és a visszaút napja között, mindkettőt beleértve). Célállomásonként csak a legolcsóbb.
 - Egy találatról csak egyszer szóljon (ugyanaz a cél + dátumpár ne jöjjön újra, kivéve ha az ár érdemben, pl. 10%-kal tovább csökkent).
+- Később ötlet: relatív küszöb („a szokásos ár fele”), ha már van árelőzmény.
+
+### Böngészhető lista
+- Minden futás **teljesen újragenerál** egy `deals.md` fájlt a repóban (nem hozzáfűz), benne minden talált jegy célállomásonként rendezve: ár, dátumok, munkanapok száma, link.
+- Mutassa: utolsó frissítés ideje, az egyes árak keresési dátuma (milyen régi az adat), és az előző futáshoz képesti árváltozás (↓/↑/új).
+- Elmúlt indulási dátumú sorok ne szerepeljenek.
+- Később opció: GitHub Pages rendezhető táblázattal (privát repónál fizetős).
 
 ## Adatforrás
 - **Travelpayouts / Aviasales Data API** (ingyenes, regisztráció után token).
@@ -18,7 +28,7 @@ Cél: Máté és a barátnője olcsón kiugorhasson valahova 3 napra.
     (origin=BUD, destination üresen vagy több hónapra lekérdezve, `one_way=false`, `currency=huf`, `sorting=price`).
   - Ellenőrizd a dokumentációban a pontos paramétereket és a rate limitet, mielőtt kódot írsz rá:
     https://support.travelpayouts.com/hc/en-us/articles/203956163
-- Az adat **gyorsítótárazott** (az elmúlt ~48 óra keresései), nem élő ár – az értesítésben ezt jelezni kell, és linkelni egy foglalási/keresési oldalt, ahol az aktuális ár ellenőrizhető.
+- Az adat **gyorsítótárazott** (az elmúlt ~48 óra keresései, de a gyakorlatban akár 7 napos is lehet; a link `search_date` paramétere mutatja), nem élő ár – az értesítésben ezt jelezni kell, és linkelni egy foglalási/keresési oldalt, ahol az aktuális ár ellenőrizhető.
 - Ha a HUF valuta nem támogatott, kérj EUR-ban, és váltsd át egy beállítható árfolyammal.
 
 ## Technológia
