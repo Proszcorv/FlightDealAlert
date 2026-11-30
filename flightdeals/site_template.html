@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olcsó jegyek BUD</title>
+<meta name="description" content="Olcsó oda-vissza repjegyek Budapestről a következő ~4 hónapra.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1b1f24; --muted: #5d6673; --border: #e1e5ea;
+    --accent: #1f6feb; --accent-soft: #e7f0ff;
+    --weekend: #8250df; --weekend-soft: #f3ecff;
+    --super: #1a7f37; --super-soft: #e3f6e8;
+    --down: #1a7f37; --up: #cf222e; --new: #9a6700; --warn-bg: #fff8e1; --warn-border: #f0d68a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1216; --surface: #171b21; --text: #e6e9ed; --muted: #9aa4b0; --border: #2a3039;
+      --accent: #5b9dff; --accent-soft: #16243a;
+      --weekend: #b392f0; --weekend-soft: #261d3a;
+      --super: #4ac26b; --super-soft: #142a1b;
+      --down: #4ac26b; --up: #ff7b72; --new: #e3b341; --warn-bg: #2a2412; --warn-border: #5c4b1a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1216; --surface: #171b21; --text: #e6e9ed; --muted: #9aa4b0; --border: #2a3039;
+    --accent: #5b9dff; --accent-soft: #16243a;
+    --weekend: #b392f0; --weekend-soft: #261d3a;
+    --super: #4ac26b; --super-soft: #142a1b;
+    --down: #4ac26b; --up: #ff7b72; --new: #e3b341; --warn-bg: #2a2412; --warn-border: #5c4b1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .warn {
+    background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 16px; font-size: .92rem;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px;
+  }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); }
+  .controls input, .controls select {
+    font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; min-width: 0;
+  }
+  .controls input[type="number"] { width: 110px; }
+  .controls input[type="search"] { width: 170px; }
+  .controls .check { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: .9rem; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .seg button {
+    font: inherit; font-size: .9rem; border: 0; background: var(--bg); color: var(--text); padding: 6px 10px; cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .count { color: var(--muted); font-size: .9rem; margin: 4px 2px 8px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; white-space: nowrap; user-select: none; }
+  th[data-sort] { cursor: pointer; }
+  th[data-sort]:hover { color: var(--text); }
+  th .arrow { opacity: .8; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .price { font-weight: 700; }
+  .dest small, .muted { color: var(--muted); }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 1px 7px; margin: 2px 4px 0 0; }
+  .tag.weekend { background: var(--weekend-soft); color: var(--weekend); }
+  .tag.super { background: var(--super-soft); color: var(--super); }
+  .chg { font-size: .78rem; font-weight: 600; display: block; }
+  .chg.down { color: var(--down); } .chg.up { color: var(--up); } .chg.new { color: var(--new); }
+  a.go {
+    display: inline-block; white-space: nowrap; color: var(--accent); background: var(--accent-soft);
+    border-radius: 6px; padding: 4px 10px; text-decoration: none; font-weight: 600; font-size: .88rem;
+  }
+  a.go:hover { text-decoration: underline; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 20px; }
+  footer a { color: inherit; }
+
+  /* Phone: rows become cards */
+  @media (max-width: 720px) {
+    table, thead, tbody, tr, td { display: block; width: 100%; }
+    table { border: 0; background: none; }
+    thead { display: none; }
+    tbody tr {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 10px; padding: 10px 12px;
+      display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
+    }
+    td { border: 0; padding: 0; }
+    td.num { text-align: left; }
+    td.c-dest { grid-column: 1; grid-row: 1; font-size: 1.05rem; }
+    td.c-price { grid-column: 2; grid-row: 1; text-align: right; font-size: 1.1rem; }
+    td.c-dates { grid-column: 1 / -1; }
+    td.c-meta { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
+    td.c-seen { grid-column: 1; align-self: center; color: var(--muted); font-size: .82rem; }
+    td.c-link { grid-column: 2; text-align: right; }
+    td.c-seen::before { content: "ár látva: "; }
+    .controls input[type="search"] { width: 100%; }
+    .controls label.grow { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>✈️ Olcsó jegyek Budapestről</h1>
+  <p class="sub" id="sub">Betöltés…</p>
+
+  <div class="warn">
+    <strong>Gyorsítótárazott árak, nem élők.</strong> Az árak más felhasználók elmúlt napokban végzett kereséseiből
+    származnak (lásd „ár látva”). Foglalás előtt mindig nyisd meg a linket, és ott ellenőrizd az aktuális árat.
+    Az ár <strong>1 főre, oda-vissza</strong> értendő.
+  </div>
+
+  <div class="controls">
+    <label>Típus
+      <span class="seg" id="type">
+        <button type="button" data-v="all" aria-pressed="true">Mind</button>
+        <button type="button" data-v="weekend" aria-pressed="false">Hétvégi</button>
+        <button type="button" data-v="super" aria-pressed="false">Szuper</button>
+      </span>
+    </label>
+    <label>Max ár (Ft/fő)
+      <input type="number" id="maxPrice" step="1000" min="0" value="40000">
+    </label>
+    <label>Max munkanap
+      <select id="maxWork">
+        <option value="99">bármennyi</option>
+        <option value="0">0</option><option value="1">1</option>
+        <option value="2" selected>2</option><option value="3">3</option><option value="5">5</option>
+      </select>
+    </label>
+    <label>Max éjszaka
+      <select id="maxNights">
+        <option value="99">bármennyi</option>
+        <option value="2">2</option><option value="3">3</option>
+        <option value="4" selected>4</option><option value="7">7</option>
+      </select>
+    </label>
+    <label class="grow">Keresés
+      <input type="search" id="q" placeholder="város, ország, kód…">
+    </label>
+    <label class="check"><input type="checkbox" id="direct"> Csak átszállás nélkül</label>
+    <label class="check"><input type="checkbox" id="onePer" checked> Célállomásonként a legolcsóbb</label>
+  </div>
+
+  <div class="count" id="count"></div>
+  <table>
+    <thead>
+      <tr>
+        <th data-sort="name">Célállomás <span class="arrow"></span></th>
+        <th data-sort="price" class="num">Ár <span class="arrow"></span></th>
+        <th data-sort="dep">Időpont <span class="arrow"></span></th>
+        <th data-sort="workdays">Részletek <span class="arrow"></span></th>
+        <th data-sort="seen">Ár látva <span class="arrow"></span></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <footer id="foot"></footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const DAYS = ["V", "H", "K", "Sze", "Cs", "P", "Szo"];
+  const state = { type: "all", sort: "price", dir: 1 };
+  let data = null;
+
+  const $ = (id) => document.getElementById(id);
+  const fmtPrice = (n) => n.toLocaleString("hu-HU").replace(/ /g, " ") + " Ft";
+  const parseDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const fmtDay = (s) => { const d = parseDate(s); return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}. ${DAYS[d.getDay()]}`; };
+  const fmtTime = (iso) => iso && iso.length >= 16 ? iso.slice(11, 16) : "";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const daysAgo = (s) => { if (!s) return "?"; const n = Math.round((Date.now() - parseDate(s)) / 864e5); return n <= 0 ? "ma" : n === 1 ? "tegnap" : `${n} napja`; };
+  const stopsText = (a, b) => (a === 0 && b === 0) ? "közvetlen" : `átszállás ${a ?? "?"}/${b ?? "?"}`;
+
+  function place(code) {
+    const p = data.places[code];
+    return p ? { name: p.name, country: p.country } : { name: code, country: "" };
+  }
+
+  function filtered() {
+    const maxPrice = Number($("maxPrice").value) || Infinity;
+    const maxWork = Number($("maxWork").value);
+    const maxNights = Number($("maxNights").value);
+    const q = $("q").value.trim().toLowerCase();
+    const direct = $("direct").checked;
+    let rows = data.deals.filter((d) => {
+      if (state.type === "weekend" && !d.weekend) return false;
+      if (state.type === "super" && !d.super) return false;
+      if (d.price > maxPrice || d.workdays > maxWork || d.nights > maxNights) return false;
+      if (direct && (d.stops_to !== 0 || d.stops_back !== 0)) return false;
+      if (q) {
+        const p = place(d.dest);
+        if (![d.dest, d.dest_airport, p.name, p.country].join(" ").toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+    if ($("onePer").checked) {
+      const best = new Map();
+      for (const d of rows) { const b = best.get(d.dest); if (!b || d.price < b.price) best.set(d.dest, d); }
+      rows = [...best.values()];
+    }
+    const key = {
+      price: (d) => d.price,
+      dep: (d) => d.dep_date,
+      workdays: (d) => d.workdays * 100 + d.nights,
+      seen: (d) => d.seen || "",
+      name: (d) => place(d.dest).name.toLowerCase(),
+    }[state.sort];
+    rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : a.price - b.price) * state.dir);
+    return rows;
+  }
+
+  function changeHtml(d) {
+    if (d.change === "down") return `<span class="chg down">↓ ${fmtPrice(d.prev_price - d.price)} olcsóbb</span>`;
+    if (d.change === "up") return `<span class="chg up">↑ ${fmtPrice(d.price - d.prev_price)} drágább</span>`;
+    if (d.change === "new") return `<span class="chg new">új</span>`;
+    return "";
+  }
+
+  function render() {
+    const rows = filtered();
+    $("count").textContent = `${rows.length} találat (összesen ${data.deals.length} út)`;
+    document.querySelectorAll("th[data-sort]").forEach((th) => {
+      th.querySelector(".arrow").textContent = th.dataset.sort === state.sort ? (state.dir === 1 ? "▲" : "▼") : "";
+    });
+    if (!rows.length) {
+      $("rows").innerHTML = `<tr><td class="empty" colspan="6">Nincs a szűrőknek megfelelő jegy. Próbáld lazítani a feltételeken.</td></tr>`;
+      return;
+    }
+    $("rows").innerHTML = rows.map((d) => {
+      const p = place(d.dest);
+      const tags = (d.weekend ? '<span class="tag weekend">hétvégi</span>' : "") + (d.super ? '<span class="tag super">szuper</span>' : "");
+      const airports = [d.origin_airport, d.dest_airport].filter(Boolean).join(" → ");
+      return `<tr>
+        <td class="c-dest dest"><strong>${esc(p.name)}</strong> <small>${esc(p.country)} · ${esc(airports || d.dest)}</small><br>${tags}</td>
+        <td class="c-price num"><span class="price">${fmtPrice(d.price)}</span>${changeHtml(d)}</td>
+        <td class="c-dates">${fmtDay(d.dep_date)} <span class="muted">${fmtTime(d.dep)}</span> → ${fmtDay(d.ret_date)} <span class="muted">${fmtTime(d.ret)}</span></td>
+        <td class="c-meta">${d.nights} éj · ${d.workdays} munkanap · ${stopsText(d.stops_to, d.stops_back)}</td>
+        <td class="c-seen">${esc(daysAgo(d.seen))}</td>
+        <td class="c-link">${d.link ? `<a class="go" href="${esc(d.link)}" target="_blank" rel="noopener">Ár ellenőrzése ↗</a>` : ""}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function bind() {
+    $("type").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      state.type = b.dataset.v;
+      $("type").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      if (state.type === "super") $("maxPrice").value = data.rules.super_max_price;
+      else if (state.type === "weekend") $("maxPrice").value = data.rules.weekend_max_price;
+      render();
+    });
+    ["maxPrice", "maxWork", "maxNights", "q", "direct", "onePer"].forEach((id) => $(id).addEventListener("input", render));
+    document.querySelectorAll("th[data-sort]").forEach((th) => th.addEventListener("click", () => {
+      if (state.sort === th.dataset.sort) state.dir *= -1; else { state.sort = th.dataset.sort; state.dir = 1; }
+      render();
+    }));
+  }
+
+  fetch("deals.json", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then((json) => {
+      data = json;
+      const gen = new Date(data.generated_at);
+      $("sub").textContent = `Oda-vissza jegyek ${data.origin}-ból, indulás ${data.window.from.replaceAll("-", ".")} és ${data.window.to.replaceAll("-", ".")} között. ` +
+        `Frissítve: ${gen.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}.`;
+      $("foot").innerHTML = `Hétvégi deal: csütörtök/péntek → vasárnap, ${fmtPrice(data.rules.weekend_max_price)}/fő alatt. ` +
+        `Szuper deal: ${fmtPrice(data.rules.super_max_price)}/fő alatt, legfeljebb ${data.rules.super_max_workdays} munkanap (ünnepnapokat nem számol). ` +
+        `Adat: Travelpayouts / Aviasales Data API.`;
+      bind();
+      render();
+    })
+    .catch((err) => {
+      $("sub").textContent = "Nem sikerült betölteni az adatot (" + err.message + ").";
+    });
+})();
+</script>
+</body>
+</html>

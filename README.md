@@ -1,13 +1,20 @@
 # Flight Deal Alert
 
-Kétnaponta lefutó figyelő, ami szól, ha Budapestről (BUD) van **olcsó, oda-vissza hosszú hétvégés repjegy bárhová** a következő ~4 hónapban.
+Figyelő, ami megkeresi a Budapestről (BUD) induló **olcsó oda-vissza repjegyeket bárhová** a következő ~120 napban, és egy böngészhető weboldalt készít belőlük.
 
-- Indulás csütörtökön vagy pénteken, visszaút vasárnap
-- Árküszöb: 40 000 Ft / fő, oda-vissza
-- Célállomás: bárhová
-- Értesítés: GitHub Issue (a GitHub e-mailben szól róla)
+Két szintű „deal”:
+- **Hétvégi deal:** indulás csütörtökön vagy pénteken, visszaút vasárnap, 40 000 Ft / fő alatt
+- **Szuper deal:** bármelyik napokon, 20 000 Ft / fő alatt, legfeljebb 2 munkanappal
 
-> **Állapot:** korai fázis. Egyelőre csak egy próbaszkript van (`api_probe.py`), ami lekéri és kiírja az API adatait. Szűrés, ütemezés (GitHub Actions) és értesítés még nincs.
+A szabályok a [`flightdeals/config.py`](flightdeals/config.py)-ban állíthatók.
+
+> **Állapot:** a keresés, a szűrés és a weboldal kész. Ütemezés (GitHub Actions) és értesítés (GitHub Issue) még nincs.
+
+## Weboldal (GitHub Pages)
+
+Minden futás teljesen újragenerálja a `docs/` mappát (`index.html` + `deals.json`). Az oldal egy rendezhető, szűrhető táblázat, ami telefonon is használható. Jelzi, hogy melyik ár mikori, és hogy az előző futáshoz képest olcsóbb, drágább vagy új-e.
+
+Bekapcsolás (egyszer): GitHubon *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`*.
 
 ## Adatforrás
 
@@ -40,10 +47,26 @@ Az árak **gyorsítótárazottak** (az Aviasales felhasználóinak elmúlt napok
 ## Futtatás helyben
 
 ```powershell
-python api_probe.py
+python deal_alert.py --dry-run
 ```
 
-Alapból a következő hónapra kéri le a BUD-ból induló legolcsóbb oda-vissza jegyeket HUF-ban, és táblázatban kiírja őket.
+Lekéri a következő ~120 nap jegyeit (havonta 1 API-hívás), és kiírja a hétvégi és a szuper dealeket. A `--dry-run` semmit nem ír. Nélküle a `docs/` mappát is újragenerálja.
+
+Az oldal helyi megtekintése (a `deals.json` betöltése miatt kell hozzá egy kis szerver):
+
+```powershell
+python -m http.server 8000 --directory docs
+```
+
+Majd böngészőben: http://localhost:8000
+
+### Próbaszkript
+
+Az `api_probe.py` egy hónap nyers API-adatát írja ki, hibakereséshez:
+
+```powershell
+python api_probe.py
+```
 
 Kapcsolók:
 
