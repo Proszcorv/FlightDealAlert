@@ -81,6 +81,7 @@
     border-radius: 6px; padding: 4px 10px; text-decoration: none; font-weight: 600; font-size: .88rem;
   }
   a.go:hover { text-decoration: underline; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   .empty { padding: 24px; text-align: center; color: var(--muted); }
   footer { color: var(--muted); font-size: .82rem; margin-top: 20px; }
   footer a { color: inherit; }
@@ -101,8 +102,9 @@
     td.c-price { grid-column: 2; grid-row: 1; text-align: right; font-size: 1.1rem; }
     td.c-dates { grid-column: 1 / -1; }
     td.c-meta { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
-    td.c-seen { grid-column: 1; align-self: center; color: var(--muted); font-size: .82rem; }
-    td.c-link { grid-column: 2; text-align: right; }
+    td.c-seen { grid-column: 1 / -1; align-self: center; color: var(--muted); font-size: .82rem; }
+    td.c-link { grid-column: 1 / -1; margin-top: 6px; }
+    .links { justify-content: flex-start; }
     td.c-seen::before { content: "ár látva: "; }
     .controls input[type="search"] { width: 100%; }
     .controls label.grow { flex: 1 1 100%; }
@@ -191,6 +193,22 @@
     return p ? { name: p.name, country: p.country } : { name: code, country: "" };
   }
 
+  // Opens a live Booking.com search: 2 adults, 1 room, rated 8+, within 5 km of the centre,
+  // private bathroom, cheapest first. No API or key involved.
+  function hotelLink(d) {
+    if (d.nights < 1) return null;
+    const p = place(d.dest);
+    const params = {
+      ss: [p.name, p.country].filter(Boolean).join(", "),
+      checkin: d.dep_date, checkout: d.ret_date,
+      group_adults: 2, no_rooms: 1, group_children: 0,
+      nflt: "review_score=80;distance=5000;roomfacility=38",
+      order: "price", selected_currency: "HUF",
+    };
+    const query = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+    return `https://www.booking.com/searchresults.hu.html?${query}`;
+  }
+
   function filtered() {
     const maxPrice = Number($("maxPrice").value) || Infinity;
     const maxWork = Number($("maxWork").value);
@@ -244,6 +262,7 @@
     $("rows").innerHTML = rows.map((d) => {
       const p = place(d.dest);
       const tags = (d.weekend ? '<span class="tag weekend">hétvégi</span>' : "") + (d.super ? '<span class="tag super">szuper</span>' : "");
+      const hotel = hotelLink(d);
       const airports = [d.origin_airport, d.dest_airport].filter(Boolean).join(" → ");
       return `<tr>
         <td class="c-dest dest"><strong>${esc(p.name)}</strong> <small>${esc(p.country)} · ${esc(airports || d.dest)}</small><br>${tags}</td>
@@ -251,7 +270,7 @@
         <td class="c-dates">${fmtDay(d.dep_date)} <span class="muted">${fmtTime(d.dep)}</span> → ${fmtDay(d.ret_date)} <span class="muted">${fmtTime(d.ret)}</span></td>
         <td class="c-meta">${d.nights} éj · ${d.workdays} munkanap · ${stopsText(d.stops_to, d.stops_back)}</td>
         <td class="c-seen">${esc(daysAgo(d.seen))}</td>
-        <td class="c-link">${d.link ? `<a class="go" href="${esc(d.link)}" target="_blank" rel="noopener">Ár ellenőrzése ↗</a>` : ""}</td>
+        <td class="c-link"><div class="links">${d.link ? `<a class="go" href="${esc(d.link)}" target="_blank" rel="noopener">Ár ellenőrzése ↗</a>` : ""}${hotel ? `<a class="go" href="${esc(hotel)}" target="_blank" rel="noopener">Szállások ↗</a>` : ""}</div></td>
       </tr>`;
     }).join("");
   }
@@ -281,6 +300,7 @@
         `Frissítve: ${gen.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}.`;
       $("foot").innerHTML = `Hétvégi deal: csütörtök/péntek → vasárnap, ${fmtPrice(data.rules.weekend_max_price)}/fő alatt. ` +
         `Szuper deal: ${fmtPrice(data.rules.super_max_price)}/fő alatt, legfeljebb ${data.rules.super_max_workdays} munkanap (ünnepnapokat nem számol). ` +
+        `Szállások: Booking.com-keresés 2 főre, 8+ értékeléssel, 5 km-en belül, saját fürdőszobával, a legolcsóbb elöl. ` +
         `Adat: Travelpayouts / Aviasales Data API.`;
       bind();
       render();

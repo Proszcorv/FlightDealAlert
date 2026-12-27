@@ -18,7 +18,7 @@ Kétnaponta reggel egy GitHub Actions workflow lefut. Frissíti a weboldalt, és
 
 ## Weboldal (GitHub Pages)
 
-Minden futás teljesen újragenerálja a `docs/` mappát (`index.html` + `deals.json`). Az oldal egy rendezhető, szűrhető táblázat, ami telefonon is használható. Jelzi, hogy melyik ár mikori, és hogy az előző futáshoz képest olcsóbb, drágább vagy új-e.
+Minden futás teljesen újragenerálja a `docs/` mappát (`index.html` + `deals.json`). Az oldal egy rendezhető, szűrhető táblázat, ami telefonon is használható. Minden út mellett van egy „Szállások” gomb, ami kész Booking.com-keresést nyit (2 fő, az út dátumai, 8+ értékelés, legolcsóbb elöl). Jelzi, hogy melyik ár mikori, és hogy az előző futáshoz képest olcsóbb, drágább vagy új-e.
 
 Bekapcsolás (egyszer): GitHubon *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`*.
 

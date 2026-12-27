@@ -21,6 +21,7 @@ Cél: Máté és a barátnője olcsón kiugorhasson valahova 3 napra.
 - Minden futás **teljesen újragenerálja** a `docs/` mappát (nem hozzáfűz): `docs/index.html` (egyetlen statikus oldal, beágyazott CSS/JS, külső függőség nélkül) + `docs/deals.json` (az adat). A Pages a `main` ág `/docs` mappájából szolgál ki.
 - Az oldal: rendezhető/szűrhető táblázat (célállomás, ár, indulás/visszaút napja, munkanapok száma, hétvégi/szuper jelölés, link), mobilon is használható.
 - Mutassa: utolsó frissítés ideje, az egyes árak keresési dátuma (milyen régi az adat), és az előző futáshoz képesti árváltozás (↓/↑/új) – az előző `deals.json` alapján, extra API-hívás nélkül.
+- **Szállások gomb** minden útnál (0 éjszakásnál nem): kész Booking.com-keresést nyit, API és kulcs nélkül. 2 felnőtt, 1 szoba, az út dátumai, 8+ értékelés, max. 5 km a központtól, saját fürdőszoba, ár szerint növekvő (`hotelLink` a `site_template.html`-ben).
 - Elmúlt indulási dátumú sorok ne szerepeljenek. Jól látható figyelmeztetés: gyorsítótárazott ár, a linken ellenőrizd.
 
 ## Adatforrás
