@@ -22,6 +22,20 @@ Minden futás teljesen újragenerálja a `docs/` mappát (`index.html` + `deals.
 
 Bekapcsolás (egyszer): GitHubon *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`*.
 
+## Célfigyelő
+
+A konkrét kiszemelt utak a [`goals.json`](goals.json)-ban vannak (indulási időszak, éjszakák, létszám, opcionális `max_price`, célállomások). A `goal_watch.py` naponta lefut ([`.github/workflows/goal-watch.yml`](.github/workflows/goal-watch.yml)), frissíti a `docs/celok/` oldalt, és issue-t nyit, ha egy célállomásra megjelenik az első ár, ha új legjobb ár van (legalább 3%-kal jobb), vagy ha egy célállomás legalább 10%-kal olcsóbb lett.
+
+Új cél: vegyél fel egy új elemet egyedi `id`-vel. Lejárt célokat a figyelő magától kihagyja. **A `goals.json` és az oldal nyilvános**, ezért név vagy más személyes adat ne kerüljön bele.
+
+```powershell
+python goal_watch.py --dry-run
+```
+
+```powershell
+python -m unittest tests.test_goals
+```
+
 ## Adatforrás
 
 [Travelpayouts / Aviasales Data API](https://support.travelpayouts.com/hc/en-us/articles/203956163), `aviasales/v3/prices_for_dates` végpont.

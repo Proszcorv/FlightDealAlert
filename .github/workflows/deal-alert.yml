@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # latest commit, not the one at trigger time (goal-watch also pushes)
 
       - uses: actions/setup-python@v5
         with:

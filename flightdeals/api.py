@@ -50,8 +50,8 @@ def _get(session: requests.Session, url: str, **kwargs) -> requests.Response:
     return resp
 
 
-def fetch_month(session: requests.Session, token: str, month: str) -> list[dict]:
-    """Cheapest cached round trips from ORIGIN departing in `month` (any return date)."""
+def fetch_month(session: requests.Session, token: str, month: str, destination: str | None = None) -> list[dict]:
+    """Cheapest cached round trips from ORIGIN departing in `month` (any return date), anywhere by default."""
     tickets: list[dict] = []
     for page in range(1, MAX_PAGES + 1):
         params = {
@@ -64,6 +64,8 @@ def fetch_month(session: requests.Session, token: str, month: str) -> list[dict]
             "limit": PAGE_LIMIT,
             "page": page,
         }
+        if destination:
+            params["destination"] = destination
         resp = _get(session, PRICES_URL, params=params, headers={"X-Access-Token": token})
         body = resp.json()
         if not body.get("success"):

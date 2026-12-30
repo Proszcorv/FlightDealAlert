@@ -34,10 +34,8 @@ def annotate_changes(deals: list[dict], previous: dict[str, int]) -> None:
 
 
 def write_site(docs_dir: Path, payload: dict) -> None:
-    """Rewrites docs/ completely: index.html, deals.json, .nojekyll."""
-    if docs_dir.exists():
-        shutil.rmtree(docs_dir)
-    docs_dir.mkdir(parents=True)
+    """Rewrites index.html, deals.json and .nojekyll. docs/celok/ belongs to goal_watch.py."""
+    docs_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(TEMPLATE, docs_dir / "index.html")
     (docs_dir / "deals.json").write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"

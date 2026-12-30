@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Céljaink – repjegyfigyelő</title>
+<meta name="description" content="Kiszemelt utak repjegyárai Budapestről, naponta frissítve.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1b1f24; --muted: #5d6673; --border: #e1e5ea;
+    --accent: #1f6feb; --accent-soft: #e7f0ff;
+    --weekend: #8250df; --weekend-soft: #f3ecff;
+    --super: #1a7f37; --super-soft: #e3f6e8;
+    --down: #1a7f37; --up: #cf222e; --new: #9a6700; --warn-bg: #fff8e1; --warn-border: #f0d68a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1216; --surface: #171b21; --text: #e6e9ed; --muted: #9aa4b0; --border: #2a3039;
+      --accent: #5b9dff; --accent-soft: #16243a;
+      --weekend: #b392f0; --weekend-soft: #261d3a;
+      --super: #4ac26b; --super-soft: #142a1b;
+      --down: #4ac26b; --up: #ff7b72; --new: #e3b341; --warn-bg: #2a2412; --warn-border: #5c4b1a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1216; --surface: #171b21; --text: #e6e9ed; --muted: #9aa4b0; --border: #2a3039;
+    --accent: #5b9dff; --accent-soft: #16243a;
+    --weekend: #b392f0; --weekend-soft: #261d3a;
+    --super: #4ac26b; --super-soft: #142a1b;
+    --down: #4ac26b; --up: #ff7b72; --new: #e3b341; --warn-bg: #2a2412; --warn-border: #5c4b1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .warn {
+    background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 16px; font-size: .92rem;
+  }
+  a.go {
+    display: inline-block; white-space: nowrap; color: var(--accent); background: var(--accent-soft);
+    border-radius: 6px; padding: 4px 10px; text-decoration: none; font-weight: 600; font-size: .88rem;
+  }
+  a.go:hover { text-decoration: underline; }
+  h2 { font-size: 1.3rem; margin: 28px 0 4px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+  .hint { color: var(--muted); font-size: .88rem; margin: -4px 0 8px; }
+  .trips { display: grid; gap: 8px; }
+  .trip {
+    display: grid; grid-template-columns: 1.3fr 1fr 2fr auto; gap: 4px 16px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+  .trip.best { border: 2px solid var(--down); }
+  .trip small, .island small { color: var(--muted); display: block; }
+  .price { font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .empty { background: var(--surface); border: 1px dashed var(--border); border-radius: 10px; padding: 14px 12px; color: var(--muted); }
+  .islands { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .island {
+    display: flex; flex-direction: column; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  }
+  .island p { margin: 0; font-size: .92rem; }
+  .island .links { margin-top: auto; padding-top: 4px; }
+  .island summary { cursor: pointer; font-size: .88rem; }
+  .island ul { margin: 4px 0 0; padding-left: 18px; font-size: .88rem; }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 24px; }
+  footer a { color: inherit; }
+  @media (max-width: 720px) {
+    .trip { grid-template-columns: 1fr auto; }
+    .trip .when, .trip .links { grid-column: 1 / -1; }
+    .trip .cost { text-align: right; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎯 Céljaink</h1>
+  <p class="sub" id="sub">Betöltés…</p>
+  <p><a class="go" href="../">✈️ Minden olcsó jegy</a></p>
+  <div class="warn">
+    <strong>Gyorsítótárazott árak, nem élők.</strong> Csak az az ár látszik, amire valaki az elmúlt napokban rákeresett.
+    Ha egy szigetnél nincs ár, attól még lehet oda járat: nézd meg az élő keresést.
+  </div>
+  <div id="goals"></div>
+  <footer id="foot"></footer>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const DAYS = ["V", "H", "K", "Sze", "Cs", "P", "Szo"];
+  const MONTHS = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."];
+  const parseDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const fmtPrice = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0Ft";
+  const fmtDate = (s) => { const d = parseDate(s); return `${MONTHS[d.getMonth()]}\u00a0${d.getDate()}.`; };
+  const fmtDay = (s) => `${fmtDate(s)}\u00a0${DAYS[parseDate(s).getDay()]}`;
+  const fmtTime = (s) => s ? s.slice(11, 16) : "";
+  const fmtDur = (m) => m ? `${Math.floor(m / 60)} ó ${m % 60} p` : "";
+  const daysAgo = (s) => { if (!s) return "?"; const n = Math.round((Date.now() - parseDate(s)) / 864e5); return n <= 0 ? "ma" : n === 1 ? "tegnap" : `${n} napja`; };
+  const stopsText = (a, b) => (a === 0 && b === 0) ? "közvetlen" : `átszállás ${a ?? "?"}/${b ?? "?"}`;
+  const link = (url, text) => `<a class="go" href="${esc(url)}" target="_blank" rel="noopener">${text} ↗</a>`;
+
+  // Booking.com search: rated 8+, private bathroom, cheapest first. Whole island, so no distance limit.
+  function hotelLink(goal, dest, from, to) {
+    const params = {
+      ss: dest.hotel_search, checkin: from, checkout: to,
+      group_adults: goal.adults, no_rooms: 1, group_children: 0,
+      nflt: "review_score=80;roomfacility=38", order: "price", selected_currency: "HUF",
+    };
+    return "https://www.booking.com/searchresults.hu.html?" +
+      Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  }
+
+  // Dates in the middle of the goal's window, for searches without a known trip
+  function sampleDates(goal) {
+    const a = parseDate(goal.depart_from), b = parseDate(goal.depart_to);
+    const from = new Date(a.getFullYear(), a.getMonth(), a.getDate() + Math.floor((b - a) / 864e5 / 2));
+    const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + goal.nights_max);
+    return [iso(from), iso(to)];
+  }
+  const ddmm = (s) => s.slice(8, 10) + s.slice(5, 7);
+  const flightLink = (goal, code, from, to) =>
+    `https://www.aviasales.com/search/${data.origin}${ddmm(from)}${code}${ddmm(to)}${goal.adults}`;
+
+  function tripHtml(goal, dests, t, best) {
+    const d = dests[t.dest];
+    return `<div class="trip${best ? " best" : ""}">
+      <div><strong>${esc(d.name)}</strong><small>${stopsText(t.stops_to, t.stops_back)}${t.dur_to ? " · oda " + fmtDur(t.dur_to) : ""}</small></div>
+      <div class="cost"><span class="price">${fmtPrice(t.price)}</span><small>/fő · ${goal.adults} főre ${fmtPrice(t.price * goal.adults)}</small></div>
+      <div class="when">${fmtDay(t.dep_date)} ${fmtTime(t.dep)} → ${fmtDay(t.ret_date)} ${fmtTime(t.ret)}<small>${t.nights} éj · ár látva: ${esc(daysAgo(t.seen))}</small></div>
+      <div class="links">${link(flightLink(goal, t.dest, t.dep_date, t.ret_date), "Ár ellenőrzése")}${link(hotelLink(goal, d, t.dep_date, t.ret_date), "Szállások")}</div>
+    </div>`;
+  }
+
+  function islandHtml(goal, d) {
+    const [from, to] = sampleDates(goal);
+    const now = goal.trips.find((t) => t.match && t.dest === d.code) &&
+      Math.min(...goal.trips.filter((t) => t.match && t.dest === d.code).map((t) => t.price));
+    const hist = Object.entries(goal.history[d.code] || {}).sort();
+    // Only the days when the price changed
+    const changes = hist.filter(([, p], i) => i === 0 || p !== hist[i - 1][1]).reverse();
+    const low = hist.reduce((m, h) => (!m || h[1] < m[1] ? h : m), null);
+    return `<div class="island">
+      <div><strong>${esc(d.name)}</strong><small>${d.km} km Budapesttől</small></div>
+      <p>${esc(d.note)}</p>
+      <p>${now ? `Most <strong>${fmtPrice(now)}</strong>/fő` : "Most nincs a célnak megfelelő ár."}${low ? `<small>Eddigi legjobb: ${fmtPrice(low[1])} (${fmtDate(low[0])})</small>` : ""}</p>
+      ${changes.length > 1 ? `<details><summary>Az ár alakulása</summary><ul>${changes.map(([day, p]) => `<li>${fmtDate(day)}: ${fmtPrice(p)}</li>`).join("")}</ul></details>` : ""}
+      <div class="links">${link(flightLink(goal, d.code, from, to), "Élő keresés")}${link(hotelLink(goal, d, from, to), "Szállások")}</div>
+    </div>`;
+  }
+
+  function goalHtml(goal) {
+    const dests = Object.fromEntries(goal.destinations.map((d) => [d.code, d]));
+    const match = goal.trips.filter((t) => t.match), near = goal.trips.filter((t) => !t.match);
+    const nights = goal.nights_min === goal.nights_max ? goal.nights_min : `${goal.nights_min}–${goal.nights_max}`;
+    const [from, to] = sampleDates(goal);
+    return `<section>
+      <h2>${esc(goal.title)}</h2>
+      <p class="sub">Indulás ${fmtDate(goal.depart_from)} és ${fmtDate(goal.depart_to)} között · ${nights} éj · ${goal.adults} fő${goal.max_price ? ` · legfeljebb ${fmtPrice(goal.max_price)}/fő` : ""}</p>
+      <h3>Megfelelő jegyek (${match.length})</h3>
+      ${match.length ? `<div class="trips">${match.map((t, i) => tripHtml(goal, dests, t, i === 0)).join("")}</div>`
+        : `<div class="empty">Még nincs a célnak megfelelő ár. Amint megjelenik az első, e-mail megy róla.</div>`}
+      ${near.length ? `<h3>Majdnem jó (${near.length})</h3>
+        <p class="hint">Az indulás vagy az éjszakák száma kicsit eltér. Ezekről nem megy e-mail.</p>
+        <div class="trips">${near.map((t) => tripHtml(goal, dests, t, false)).join("")}</div>` : ""}
+      <h3>A szigetek, közelség szerint</h3>
+      <p class="hint">Az élő keresés és a szállások mintadátummal nyílnak: ${fmtDay(from)} → ${fmtDay(to)}.</p>
+      <div class="islands">${[...goal.destinations].sort((a, b) => a.km - b.km).map((d) => islandHtml(goal, d)).join("")}</div>
+    </section>`;
+  }
+
+  let data;
+  fetch("goals.json", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then((json) => {
+      data = json;
+      $("sub").textContent = `Naponta frissül. Utoljára: ${new Date(data.generated_at).toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}.`;
+      $("goals").innerHTML = data.goals.length ? data.goals.map(goalHtml).join("") : `<div class="empty">Most nincs aktív cél.</div>`;
+      $("foot").innerHTML = `Sorrend: ár szerint, ${fmtPrice(data.price_step)}-os lépcsőnként; azonos lépcsőn belül a közelebbi sziget van elöl. ` +
+        `Szállások: Booking.com-keresés 8+ értékeléssel, saját fürdőszobával, a legolcsóbb elöl. ` +
+        `Biztonság: utazás előtt nézd meg a <a href="https://konzinfo.mfa.gov.hu/" target="_blank" rel="noopener">Konzinfót</a>. ` +
+        `Adat: Travelpayouts / Aviasales Data API.`;
+    })
+    .catch((err) => { $("sub").textContent = "Nem sikerült betölteni az adatot (" + err.message + ")."; });
+})();
+</script>
+</body>
+</html>
