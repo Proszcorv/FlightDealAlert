@@ -24,6 +24,8 @@ Cél: Máté és a barátnője olcsón kiugorhasson valahova 3 napra.
 - **Szállások gomb** minden útnál (0 éjszakásnál nem): kész Booking.com-keresést nyit, API és kulcs nélkül. 2 felnőtt, 1 szoba, az út dátumai, 8+ értékelés, max. 5 km a központtól, saját fürdőszoba, ár szerint növekvő (`hotelLink` a `site_template.html`-ben).
 - Elmúlt indulási dátumú sorok ne szerepeljenek. Jól látható figyelmeztetés: gyorsítótárazott ár, a linken ellenőrizd.
 
+- **Jegylinkek:** Google Járatkereső magyarul, forintban, 1 főre (`live_price_link` a `rules.py`-ban). Az Aviasales nem fogad el pénznemet a linkben, ezért az csak forráslink (`source_link`).
+
 ### Célfigyelő – konkrét utak
 - `goals.json`: kiszemelt utak (indulási időszak, éjszakák, létszám, célállomások). `goal_watch.py` + `flightdeals/goals.py`, naponta fut (`goal-watch.yml`), célállomásonként és havonta 1 hívás.
 - Oldal: `docs/celok/` (`goals_template.html`), állapot és ártörténet: `state/goals.json`.

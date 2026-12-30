@@ -1,7 +1,7 @@
 import datetime as dt
 import unittest
 
-from flightdeals import goals
+from flightdeals import goals, rules
 
 GOAL = {
     "id": "g", "title": "Teszt", "depart_from": "2027-08-25", "depart_to": "2027-09-07",
@@ -50,6 +50,16 @@ class GoalTests(unittest.TestCase):
         self.assertEqual(reason(48000, {"CFU": 50000}), ["új legjobb ár"])
         self.assertEqual(reason(48000, {"CFU": 50000, "RHO": 40000}), [])
         self.assertEqual(reason(45000, {"CFU": 50000, "RHO": 40000}), ["olcsóbb lett"])
+
+    def test_links(self):
+        trip = find(ticket("CFU", "2027-09-01", "2027-09-04", 50000))[0]
+        self.assertEqual(trip["link"], rules.live_price_link("BUD", "CFU", "2027-09-01", "2027-09-04"))
+        # Opened by hand: Budapest - Rhodes, 1 adult, Sept 4-9, prices in HUF
+        self.assertEqual(
+            rules.live_price_link("BUD", "RHO", "2027-09-04", "2027-09-09"),
+            "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDktMDRqBRIDQlVEcgUSA1JITxoaEgoyMDI3LTA5"
+            "LTA5agUSA1JIT3IFEgNCVURAAUgBmAEB&curr=HUF&hl=hu")
+        self.assertEqual(trip["source_link"], "https://www.aviasales.com/search/BUD0109CFU05091")
 
     def test_near_miss_is_not_news(self):
         self.assertEqual(goals.select_news(find(ticket("CFU", "2027-09-01", "2027-09-06", 9000)), {}), [])

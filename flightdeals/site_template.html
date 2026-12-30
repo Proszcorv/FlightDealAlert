@@ -81,6 +81,7 @@
     border-radius: 6px; padding: 4px 10px; text-decoration: none; font-weight: 600; font-size: .88rem;
   }
   a.go:hover { text-decoration: underline; }
+  .c-seen a { color: inherit; }
   .links { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   .empty { padding: 24px; text-align: center; color: var(--muted); }
   footer { color: var(--muted); font-size: .82rem; margin-top: 20px; }
@@ -270,7 +271,7 @@
         <td class="c-price num"><span class="price">${fmtPrice(d.price)}</span>${changeHtml(d)}</td>
         <td class="c-dates">${fmtDay(d.dep_date)} <span class="muted">${fmtTime(d.dep)}</span> → ${fmtDay(d.ret_date)} <span class="muted">${fmtTime(d.ret)}</span></td>
         <td class="c-meta">${d.nights} éj · ${d.workdays} munkanap · ${stopsText(d.stops_to, d.stops_back)}</td>
-        <td class="c-seen">${esc(daysAgo(d.seen))}</td>
+        <td class="c-seen">${d.source_link ? `<a href="${esc(d.source_link)}" target="_blank" rel="noopener" title="Az ár forrása: Aviasales">${esc(daysAgo(d.seen))}</a>` : esc(daysAgo(d.seen))}</td>
         <td class="c-link"><div class="links">${d.link ? `<a class="go" href="${esc(d.link)}" target="_blank" rel="noopener">Ár ellenőrzése ↗</a>` : ""}${hotel ? `<a class="go" href="${esc(hotel)}" target="_blank" rel="noopener">Szállások ↗</a>` : ""}</div></td>
       </tr>`;
     }).join("");
@@ -302,6 +303,7 @@
       $("foot").innerHTML = `Hétvégi deal: csütörtök/péntek → vasárnap, ${fmtPrice(data.rules.weekend_max_price)}/fő alatt. ` +
         `Szuper deal: ${fmtPrice(data.rules.super_max_price)}/fő alatt, legfeljebb ${data.rules.super_max_workdays} munkanap (ünnepnapokat nem számol). ` +
         `Szállások: Booking.com-keresés 2 főre, 8+ értékeléssel, 5 km-en belül, saját fürdőszobával, a legolcsóbb elöl. ` +
+        `Ár ellenőrzése: Google Járatkereső, forintban, 1 főre. Az „ár látva” link az ár forrását nyitja (Aviasales). ` +
         `Adat: Travelpayouts / Aviasales Data API.`;
       bind();
       render();

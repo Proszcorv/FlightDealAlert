@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
 from urllib.parse import parse_qs, urlsplit
 
@@ -27,6 +28,26 @@ def search_date_from_link(link: str) -> str | None:
         return dt.date(int(value[4:]), int(value[2:4]), int(value[:2])).isoformat()
     except ValueError:
         return None
+
+
+def _pb(field: int, text: str) -> str:
+    """One length-delimited protobuf field (field number < 16, text < 128 chars, ASCII)."""
+    return chr(field << 3 | 2) + chr(len(text)) + text
+
+
+def live_price_link(origin: str, dest: str, dep_date: str, ret_date: str) -> str:
+    """Google Flights search in Hungarian and HUF, for 1 adult like our prices.
+
+    Aviasales ignores a currency in the URL, so it can't be used for this. The simpler
+    ?q=Flights to RHO... form is unsafe: Google reads some airport codes as town names
+    (RHO became Rho near Milan). So this builds the page's own `tfs` parameter, a small
+    base64 protobuf with exact airport codes. goals_template.html has the same in JS.
+    """
+    legs = [(dep_date, origin, dest), (ret_date, dest, origin)]
+    message = "".join(_pb(3, _pb(2, day) + _pb(13, _pb(2, a)) + _pb(14, _pb(2, b))) for day, a, b in legs)
+    message += "\x40\x01" + "\x48\x01" + "\x98\x01\x01"  # 1 adult, economy, round trip
+    tfs = base64.urlsafe_b64encode(message.encode("latin-1")).decode().rstrip("=")
+    return f"https://www.google.com/travel/flights/search?tfs={tfs}&curr=HUF&hl=hu"
 
 
 def is_weekend(deal: dict) -> bool:
@@ -62,7 +83,7 @@ def normalize(raw: dict, today: dt.date, window_end: dt.date) -> dict | None:
 
     link = raw.get("link") or ""
     # The bare search path (e.g. /search/BUD0512MIL08121) opens a fresh search for these
-    # dates on Aviasales, which is what we want for checking the live price.
+    # dates on Aviasales, where the cached price came from.
     search_path = urlsplit(link).path
     deal = {
         "key": f"{dest}|{dep.isoformat()}|{ret.isoformat()}",
@@ -82,7 +103,13 @@ def normalize(raw: dict, today: dt.date, window_end: dt.date) -> dict | None:
         "dur_to": raw.get("duration_to"),
         "dur_back": raw.get("duration_back"),
         "seen": search_date_from_link(link),
-        "link": config.AVIASALES_BASE + search_path if search_path else None,
+        "link": live_price_link(
+            raw.get("origin_airport") or config.ORIGIN,
+            raw.get("destination_airport") or dest,
+            dep.isoformat(),
+            ret.isoformat(),
+        ),
+        "source_link": config.AVIASALES_BASE + search_path if search_path else None,
     }
     deal["weekend"] = is_weekend(deal)
     deal["super"] = is_super(deal)
